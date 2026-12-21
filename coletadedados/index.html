@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#ffcb05" />
+  <title>Coleta de Dados para Admissão — Pastelaria Doce Vício</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png" />
+  <link rel="shortcut icon" href="/img/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <link rel="stylesheet" href="./coletadedados.css?v=1.0.0" />
+</head>
+<body>
+  <!-- Cabeçalho fixo / responsivo -->
+  <header class="cd-topbar no-print">
+    <div class="cd-topbar-inner">
+      <div class="cd-brand">
+        <img src="/img/logo_fundo_clear.png" alt="Pastelaria Doce Vício" class="cd-logo" />
+        <div>
+          <h1>Coleta de Dados</h1>
+          <p>Registro &amp; Admissão de Colaboradores</p>
+        </div>
+      </div>
+
+      <div class="cd-topbar-actions">
+        <button type="button" id="btn-toggle-admin" class="cd-btn cd-btn-outline cd-btn-sm">
+          <i data-lucide="shield-check"></i>
+          <span>Área RH / Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cd-container no-print">
+    <!-- ===================================================================== -->
+    <!-- VISÃO DO CANDIDATO (FORMULÁRIO MOBILE-FIRST)                          -->
+    <!-- ===================================================================== -->
+    <section id="candidate-view">
+      <div class="cd-hero-banner">
+        <span class="cd-pill">Bem-vindo(a) à equipe!</span>
+        <h2>Ficha de Coleta de Dados para Registro</h2>
+        <p>
+          Preencha seus dados com atenção, tire foto ou anexe os documentos solicitados e assine no final pelo celular mesmo.
+        </p>
+      </div>
+
+      <form id="coleta-form" novalidate>
+        <!-- 1. DOCUMENTOS EXIGIDOS -->
+        <section class="cd-card">
+          <div class="cd-card-header">
+            <div class="cd-step-num">1</div>
+            <div>
+              <h3>Documentos para Apresentar</h3>
+              <p class="cd-muted">Use <strong>Tirar Foto</strong> para abrir a câmera ou <strong>Anexar</strong> para escolher da galeria/arquivos (PDF ou foto).</p>
+            </div>
+          </div>
+
+          <div id="docs-obrigatorios-list" class="cd-docs-grid">
+            <!-- Renderizado dinamicamente via JS para garantir consistência -->
+          </div>
+        </section>
+
+        <!-- 2. DADOS PESSOAIS -->
+        <section class="cd-card">
+          <div class="cd-card-header">
+            <div class="cd-step-num">2</div>
+            <div>
+              <h3>Dados Pessoais</h3>
+              <p class="cd-muted">Campos marcados com <span class="cd-req">*</span> são obrigatórios.</p>
+            </div>
+          </div>
+
+          <div class="cd-form-grid">
+            <div class="cd-field cd-col-2">
+              <label for="f-nome">Nome Completo <span class="cd-req">*</span></label>
+              <input type="text" id="f-nome" name="nome" required autocomplete="name" placeholder="Digite seu nome completo" />
+            </div>
+
+            <div class="cd-field">
+              <label for="f-cpf">CPF <span class="cd-req">*</span></label>
+              <input type="tel" id="f-cpf" name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" />
+            </div>
+
+            <div class="cd-field">
+              <label for="f-fone">Telefone / WhatsApp <span class="cd-req">*</span></label>
+              <input type="tel" id="f-fone" name="fone" required inputmode="tel" maxlength="15" placeholder="(35) 99999-9999" />
+            </div>
+
+            <div class="cd-field cd-col-2">
+              <label for="f-endereco">Endereço (Rua, Avenida, Nº) <span class="cd-req">*</span></label>
+              <input type="text" id="f-endereco" name="endereco" required autocomplete="street-address" placeholder="Ex.: Rua das Flores, 123" />
+            </div>
+
+            <div class="cd-field">
+              <label for="f-bairro">Bairro <span class="cd-req">*</span></label>
+              <input type="text" id="f-bairro" name="bairro" required placeholder="Seu bairro" />
+            </div>
+
+            <div class="cd-field">
+              <label for="f-cidade">Cidade <span class="cd-req">*</span></label>
+              <input type="text" id="f-cidade" name="cidade" required value="Muzambinho" placeholder="Cidade" />
+            </div>
+
+            <div class="cd-field">
+              <label for="f-uf">UF <span class="cd-req">*</span></label>
+              <select id="f-uf" name="uf" required>
+                <option value="MG" selected>MG</option>
+                <option value="SP">SP</option>
+                <option value="RJ">RJ</option>
+                <option value="ES">ES</option>
+                <option value="PR">PR</option>
+                <option value="SC">SC</option>
+                <option value="RS">RS</option>
+                <option value="BA">BA</option>
+                <option value="GO">GO</option>
+                <option value="DF">DF</option>
+                <option value="AC">AC</option>
+                <option value="AL">AL</option>
+                <option value="AP">AP</option>
+                <option value="AM">AM</option>
+                <option value="CE">CE</option>
+                <option value="MA">MA</option>
+                <option value="MT">MT</option>
+                <option value="MS">MS</option>
+                <option value="PA">PA</option>
+                <option value="PB">PB</option>
+                <option value="PE">PE</option>
+                <option value="PI">PI</option>
+                <option value="RN">RN</option>
+                <option value="RO">RO</option>
+                <option value="RR">RR</option>
+                <option value="SE">SE</option>
+                <option value="TO">TO</option>
+              </select>
+            </div>
+
+            <div class="cd-field">
+              <label for="f-escolaridade">Escolaridade <span class="cd-req">*</span></label>
+              <select id="f-escolaridade" name="escolaridade" required>
+                <option value="">Selecione...</option>
+                <option value="Fundamental Incompleto">Fundamental Incompleto</option>
+                <option value="Fundamental Completo">Fundamental Completo</option>
+                <option value="Médio Incompleto">Médio Incompleto</option>
+                <option value="Médio Completo">Médio Completo</option>
+                <option value="Técnico">Técnico</option>
+                <option value="Superior Incompleto">Superior Incompleto</option>
+                <option value="Superior Completo">Superior Completo</option>
+                <option value="Pós-graduação">Pós-graduação</option>
+              </select>
+            </div>
+
+            <div class="cd-field">
+              <label>Estado Civil <span class="cd-req">*</span></label>
+              <div class="cd-radio-row">
+                <label class="cd-chip-radio">
+                  <input type="radio" name="estado_civil" value="solteiro" checked />
+                  <span>Solteiro(a)</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="estado_civil" value="casado" />
+                  <span>Casado(a)</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="estado_civil" value="outros" />
+                  <span>Outros</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="cd-field cd-col-2" id="wrap-nome-conjuge">
+              <label for="f-conjuge">Nome do Cônjuge (se casado/união estável)</label>
+              <input type="text" id="f-conjuge" name="nome_conjuge" placeholder="Nome completo do cônjuge (opcional)" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CONTRIBUIÇÃO SINDICAL, SEGURO DESEMPREGO E VÍNCULOS -->
+        <section class="cd-card">
+          <div class="cd-card-header">
+            <div class="cd-step-num">3</div>
+            <div>
+              <h3>Informações Trabalhistas</h3>
+              <p class="cd-muted">Responda conforme sua situação atual.</p>
+            </div>
+          </div>
+
+          <div class="cd-questions-stack">
+            <div class="cd-question-box">
+              <label class="cd-q-label">
+                Solicito o desconto da Contribuição Sindical na admissão e Futuras Anuais? <span class="cd-req">*</span>
+              </label>
+              <div class="cd-radio-row">
+                <label class="cd-chip-radio">
+                  <input type="radio" name="contribuicao_sindical" value="sim" />
+                  <span>SIM</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="contribuicao_sindical" value="nao" checked />
+                  <span>NÃO</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="cd-question-box">
+              <label class="cd-q-label">Está recebendo Seguro Desemprego? <span class="cd-req">*</span></label>
+              <div class="cd-radio-row">
+                <label class="cd-chip-radio">
+                  <input type="radio" name="recebendo_seguro" value="sim" />
+                  <span>Sim</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="recebendo_seguro" value="nao" checked />
+                  <span>Não</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="cd-question-box">
+              <label class="cd-q-label">Deu entrada no Seguro Desemprego e não recebeu ainda?</label>
+              <div class="cd-radio-row">
+                <label class="cd-chip-radio">
+                  <input type="radio" name="deu_entrada_seguro" value="sim" />
+                  <span>Sim</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="deu_entrada_seguro" value="nao" checked />
+                  <span>Não</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="cd-question-box">
+              <label class="cd-q-label">Quantas vezes já recebeu Seguro Desemprego?</label>
+              <div class="cd-radio-row">
+                <label class="cd-chip-radio">
+                  <input type="radio" name="vezes_seguro" value="0" checked />
+                  <span>Nenhuma</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="vezes_seguro" value="01" />
+                  <span>01</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="vezes_seguro" value="02" />
+                  <span>02</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="vezes_seguro" value="03" />
+                  <span>03 ou mais</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="cd-question-box">
+              <label class="cd-q-label">Tem outros vínculos empregatícios atualmente? <span class="cd-req">*</span></label>
+              <div class="cd-radio-row">
+                <label class="cd-chip-radio">
+                  <input type="radio" name="outros_vinculos" value="sim" />
+                  <span>Sim</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="outros_vinculos" value="nao" checked />
+                  <span>Não</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. FILHOS / DEPENDENTES -->
+        <section class="cd-card">
+          <div class="cd-card-header">
+            <div class="cd-step-num">4</div>
+            <div>
+              <h3>Filhos / Dependentes</h3>
+              <p class="cd-muted">Necessário para verificação de Salário-Família.</p>
+            </div>
+          </div>
+
+          <div class="cd-questions-stack">
+            <div class="cd-question-box">
+              <label class="cd-q-label">Tem filhos menores de 14 anos? <span class="cd-req">*</span></label>
+              <div class="cd-radio-row">
+                <label class="cd-chip-radio">
+                  <input type="radio" name="tem_filhos_14" value="sim" />
+                  <span>Sim</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="tem_filhos_14" value="nao" checked />
+                  <span>Não</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="filhos-detalhes-box" class="cd-hidden">
+              <div class="cd-form-grid">
+                <div class="cd-field">
+                  <label for="f-qtd-filhos-14">Quantos filhos menores de 14 anos?</label>
+                  <input type="number" id="f-qtd-filhos-14" min="1" max="15" value="1" inputmode="numeric" />
+                </div>
+
+                <div class="cd-field">
+                  <label>Algum até 14 anos está em idade escolar (a partir de 7 anos)?</label>
+                  <div class="cd-radio-row">
+                    <label class="cd-chip-radio">
+                      <input type="radio" name="filhos_escolar" value="sim" />
+                      <span>Sim</span>
+                    </label>
+                    <label class="cd-chip-radio">
+                      <input type="radio" name="filhos_escolar" value="nao" checked />
+                      <span>Não</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="cd-field cd-hidden" id="wrap-qtd-escolar">
+                  <label for="f-qtd-escolar">Quantos em idade escolar?</label>
+                  <input type="number" id="f-qtd-escolar" min="1" max="15" value="1" inputmode="numeric" />
+                </div>
+              </div>
+
+              <div class="cd-alert-info">
+                <i data-lucide="info"></i>
+                <div>
+                  <strong>Documentos dos Filhos (Salário-Família):</strong>
+                  Se possuir filhos menores de 14 anos e salário elegível, anexe os documentos abaixo:
+                </div>
+              </div>
+
+              <div id="docs-filhos-list" class="cd-docs-grid">
+                <!-- Renderizado dinamicamente via JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. DECLARAÇÃO E ASSINATURA DO CANDIDATO -->
+        <section class="cd-card">
+          <div class="cd-card-header">
+            <div class="cd-step-num">5</div>
+            <div>
+              <h3>Declaração &amp; Assinatura do Candidato</h3>
+              <p class="cd-muted">Leia a declaração e assine com o dedo na tela.</p>
+            </div>
+          </div>
+
+          <div class="cd-declaracao-box">
+            <p>
+              <strong>DECLARO</strong> sob as penas da lei que, se porventura houver outro vínculo de emprego simultâneo,
+              obrigo-me a manter meu empregador informado para efeitos de retenção de INSS na alíquota correspondente,
+              bem como reafirmo minha opção quanto ao desconto da contribuição sindical assinalada acima.
+            </p>
+            <label class="cd-checkbox-accept">
+              <input type="checkbox" id="f-declaracao" required />
+              <span>Li, confirmo que todas as informações e documentos são verdadeiros e concordo com a declaração acima.</span>
+            </label>
+          </div>
+
+          <div class="cd-signature-block">
+            <div class="cd-signature-header">
+              <label>Assinatura do Candidato (Empregado) <span class="cd-req">*</span></label>
+              <button type="button" id="btn-limpar-ass-cand" class="cd-btn cd-btn-ghost cd-btn-sm">
+                <i data-lucide="eraser"></i> Limpar
+              </button>
+            </div>
+            <div class="cd-canvas-wrap">
+              <canvas id="canvas-ass-candidato" width="680" height="220"></canvas>
+              <span class="cd-canvas-hint">Assine aqui com o dedo ou mouse</span>
+            </div>
+          </div>
+
+          <div id="upload-progress-wrap" class="cd-progress-wrap cd-hidden">
+            <div class="cd-progress-bar">
+              <div id="upload-progress-fill" class="cd-progress-fill"></div>
+            </div>
+            <p id="upload-progress-text" class="cd-muted">Enviando documentos...</p>
+          </div>
+
+          <button type="submit" id="btn-enviar-coleta" class="cd-btn cd-btn-primary cd-btn-lg cd-btn-full">
+            <i data-lucide="send"></i>
+            <span>Enviar Ficha e Documentos</span>
+          </button>
+        </section>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TELA DE SUCESSO APÓS ENVIO DO CANDIDATO                               -->
+    <!-- ===================================================================== -->
+    <section id="candidate-success" class="cd-card cd-success-card cd-hidden">
+      <div class="cd-success-icon">
+        <i data-lucide="check-circle-2"></i>
+      </div>
+      <h2>Ficha enviada com sucesso!</h2>
+      <p class="cd-muted">
+        Seus dados, documentos e assinatura foram recebidos pela equipe da <strong>Pastelaria Doce Vício</strong>.
+      </p>
+      <div class="cd-protocol-box">
+        <span>Número do Protocolo</span>
+        <strong id="success-protocolo">DV-000000</strong>
+      </div>
+      <p class="cd-muted" style="font-size: 0.85rem;">
+        A empresa preencherá os dados contratuais e fará a conferência final junto à contabilidade.
+      </p>
+      <button type="button" id="btn-nova-ficha" class="cd-btn cd-btn-outline">
+        Enviar outra ficha
+      </button>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ÁREA RH / ADMIN                                                       -->
+    <!-- ===================================================================== -->
+    <section id="admin-view" class="cd-hidden">
+      <!-- Login Admin (se não autenticado) -->
+      <div id="admin-login-box" class="cd-card cd-login-card">
+        <div class="cd-card-header">
+          <div class="cd-step-num"><i data-lucide="lock"></i></div>
+          <div>
+            <h3>Acesso Restrito — RH / Administração</h3>
+            <p class="cd-muted">Entre com sua conta da Intranet Doce Vício para revisar fichas, preencher dados da empresa, assinar e gerar o PDF.</p>
+          </div>
+        </div>
+
+        <form id="admin-login-form" class="cd-form-grid">
+          <div class="cd-field cd-col-2">
+            <label for="adm-email">E-mail</label>
+            <input type="email" id="adm-email" required placeholder="seu@email.com" />
+          </div>
+          <div class="cd-field cd-col-2">
+            <label for="adm-password">Senha</label>
+            <input type="password" id="adm-password" required placeholder="Sua senha" />
+          </div>
+          <div class="cd-col-2">
+            <button type="submit" class="cd-btn cd-btn-primary cd-btn-full">
+              <i data-lucide="log-in"></i> Entrar no Painel RH
+            </button>
+          </div>
+        </form>
+        <div class="cd-mt-2">
+          <button type="button" id="btn-voltar-candidato-login" class="cd-btn cd-btn-ghost cd-btn-sm">
+            ← Voltar para formulário do candidato
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel Admin Autenticado -->
+      <div id="admin-panel-box" class="cd-hidden">
+        <div class="cd-admin-toolbar">
+          <div>
+            <h2>Fichas de Admissão Recebidas</h2>
+            <p class="cd-muted" id="adm-user-info">Conectado</p>
+          </div>
+          <div class="cd-admin-toolbar-btns">
+            <button type="button" id="btn-atualizar-lista" class="cd-btn cd-btn-outline cd-btn-sm">
+              <i data-lucide="refresh-cw"></i> Atualizar
+            </button>
+            <button type="button" id="btn-voltar-form" class="cd-btn cd-btn-outline cd-btn-sm">
+              <i data-lucide="file-plus"></i> Ver Formulário
+            </button>
+            <button type="button" id="btn-adm-logout" class="cd-btn cd-btn-ghost cd-btn-sm">
+              <i data-lucide="log-out"></i> Sair
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="cd-filters-bar">
+          <div class="cd-filter-pills">
+            <button type="button" class="cd-filter-btn active" data-status="todos">Todas</button>
+            <button type="button" class="cd-filter-btn" data-status="aguardando_empresa">Aguardando Empresa</button>
+            <button type="button" class="cd-filter-btn" data-status="aguardando_assinatura">Aguardando Assinatura</button>
+            <button type="button" class="cd-filter-btn" data-status="concluido">Concluídas</button>
+          </div>
+          <input type="search" id="adm-search" class="cd-search-input" placeholder="Buscar por nome, CPF ou protocolo..." />
+        </div>
+
+        <!-- Lista de Fichas -->
+        <div id="adm-fichas-list" class="cd-fichas-list"></div>
+
+        <!-- Detalhe / Edição da Ficha Selecionada -->
+        <div id="adm-ficha-detail" class="cd-card cd-hidden">
+          <div class="cd-detail-header">
+            <button type="button" id="btn-fechar-detalhe" class="cd-btn cd-btn-outline cd-btn-sm">
+              ← Voltar à lista
+            </button>
+            <div class="cd-detail-actions">
+              <button type="button" id="btn-baixar-anexos" class="cd-btn cd-btn-outline cd-btn-sm">
+                <i data-lucide="download"></i> Baixar Anexos
+              </button>
+              <button type="button" id="btn-imprimir-pdf" class="cd-btn cd-btn-primary cd-btn-sm">
+                <i data-lucide="printer"></i> Imprimir / PDF Contabilidade
+              </button>
+            </div>
+          </div>
+
+          <div class="cd-detail-title-bar">
+            <div>
+              <span id="det-protocolo" class="cd-pill"></span>
+              <h3 id="det-nome-titulo">Nome do Candidato</h3>
+              <p id="det-subtitulo" class="cd-muted"></p>
+            </div>
+            <span id="det-status-badge" class="cd-status-badge"></span>
+          </div>
+
+          <!-- Bloco 1: Campos da Empresa (preenchidos pelo Admin) -->
+          <div class="cd-admin-section">
+            <h4><i data-lucide="building-2"></i> Dados da Empresa &amp; Contrato (Preenchimento do Admin)</h4>
+            <div class="cd-form-grid">
+              <div class="cd-field cd-col-2">
+                <label for="adm-empresa">EMPRESA</label>
+                <div class="cd-input-with-preset">
+                  <input type="text" id="adm-empresa" placeholder="Razão Social / Nome da Empresa" />
+                  <button type="button" id="btn-preset-empresa" class="cd-btn cd-btn-outline cd-btn-sm" title="Preencher Pastelaria Doce Vício">
+                    Usar Doce Vício
+                  </button>
+                </div>
+              </div>
+
+              <div class="cd-field">
+                <label for="adm-data-admissao">Data de Admissão</label>
+                <input type="date" id="adm-data-admissao" />
+              </div>
+
+              <div class="cd-field">
+                <label for="adm-funcao">Função (c/ CBO)</label>
+                <input type="text" id="adm-funcao" placeholder="Ex.: Atendente / Aux. Cozinha" />
+              </div>
+
+              <div class="cd-field">
+                <label for="adm-sindicato">Sindicato</label>
+                <input type="text" id="adm-sindicato" placeholder="Nome do Sindicato" />
+              </div>
+
+              <div class="cd-field">
+                <label for="adm-experiencia-dias">Contrato por Experiência (Dias)</label>
+                <input type="number" id="adm-experiencia-dias" min="0" max="90" placeholder="Ex.: 45 ou 90" />
+              </div>
+
+              <div class="cd-field">
+                <label for="adm-salario">Salário (R$)</label>
+                <input type="text" id="adm-salario" placeholder="Ex.: 1.650,00" />
+              </div>
+
+              <div class="cd-field">
+                <label>Horário Trabalho (Seg a Sex)</label>
+                <div class="cd-inline-pair">
+                  <input type="time" id="adm-hor-ini" />
+                  <span>às</span>
+                  <input type="time" id="adm-hor-fim" />
+                </div>
+              </div>
+
+              <div class="cd-field">
+                <label>Intervalo</label>
+                <div class="cd-inline-pair">
+                  <input type="time" id="adm-int-ini" />
+                  <span>às</span>
+                  <input type="time" id="adm-int-fim" />
+                </div>
+              </div>
+
+              <div class="cd-field">
+                <label>Horário Sábado</label>
+                <div class="cd-inline-pair">
+                  <input type="time" id="adm-sab-ini" />
+                  <span>às</span>
+                  <input type="time" id="adm-sab-fim" />
+                </div>
+              </div>
+
+              <div class="cd-field cd-col-2">
+                <label for="adm-obs">Observações para Contabilidade (opcional)</label>
+                <textarea id="adm-obs" rows="2" placeholder="Observações adicionais..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco 2: Resumo dos Dados do Candidato -->
+          <div class="cd-admin-section">
+            <h4><i data-lucide="user"></i> Dados Pessoais e Declarações do Candidato</h4>
+            <div id="det-resumo-candidato" class="cd-resumo-grid"></div>
+          </div>
+
+          <!-- Bloco 3: Anexos Enviados -->
+          <div class="cd-admin-section">
+            <h4><i data-lucide="paperclip"></i> Documentos Anexados</h4>
+            <div id="det-anexos-gallery" class="cd-anexos-admin-grid"></div>
+          </div>
+
+          <!-- Bloco 4: Assinaturas (Candidato + Responsável) -->
+          <div class="cd-admin-section">
+            <h4><i data-lucide="pen-tool"></i> Assinaturas</h4>
+            <div class="cd-signatures-admin-grid">
+              <div class="cd-sig-preview-box">
+                <span class="cd-sig-label">Assinatura do Candidato (Empregado)</span>
+                <div id="det-ass-candidato-wrap" class="cd-sig-img-box">
+                  <span class="cd-muted">Carregando...</span>
+                </div>
+                <small id="det-ass-candidato-meta" class="cd-muted"></small>
+              </div>
+
+              <div class="cd-sig-preview-box">
+                <div class="cd-signature-header">
+                  <span class="cd-sig-label">Assinatura do Responsável (Empresa)</span>
+                  <button type="button" id="btn-limpar-ass-resp" class="cd-btn cd-btn-ghost cd-btn-sm">
+                    <i data-lucide="eraser"></i> Limpar
+                  </button>
+                </div>
+                <div class="cd-field cd-mb-1">
+                  <input type="text" id="adm-responsavel-nome" placeholder="Nome completo do responsável" />
+                </div>
+                <div id="det-ass-resp-existente" class="cd-sig-img-box cd-hidden"></div>
+                <div id="det-ass-resp-canvas-wrap" class="cd-canvas-wrap cd-canvas-sm">
+                  <canvas id="canvas-ass-responsavel" width="520" height="170"></canvas>
+                  <span class="cd-canvas-hint">Assine aqui como responsável</span>
+                </div>
+                <button type="button" id="btn-reassinar-resp" class="cd-btn cd-btn-ghost cd-btn-sm cd-hidden">
+                  Refazer assinatura do responsável
+                </button>
+                <small id="det-ass-resp-meta" class="cd-muted"></small>
+              </div>
+            </div>
+          </div>
+
+          <div class="cd-detail-footer-actions">
+            <button type="button" id="btn-excluir-ficha" class="cd-btn cd-btn-danger cd-btn-sm">
+              <i data-lucide="trash-2"></i> Excluir Ficha
+            </button>
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+              <button type="button" id="btn-salvar-admin" class="cd-btn cd-btn-primary">
+                <i data-lucide="save"></i> Salvar Dados &amp; Assinatura
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- ÁREA EXCLUSIVA DE IMPRESSÃO / PDF PARA CONTABILIDADE (A4)               -->
+  <!-- ======================================================================= -->
+  <section id="print-area" class="print-only" aria-hidden="true"></section>
+
+  <!-- Modal simples para visualizar imagem ampliada -->
+  <div id="img-lightbox" class="cd-lightbox cd-hidden no-print" role="dialog" aria-modal="true">
+    <button type="button" id="lightbox-close" class="cd-lightbox-close" aria-label="Fechar">&times;</button>
+    <img id="lightbox-img" src="" alt="Documento ampliado" />
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <!-- Toast de notificação -->
+  <div id="cd-toast" class="cd-toast cd-hidden no-print" role="status"></div>
+
+  <script type="module" src="./coletadedados.js?v=1.0.0"></script>
+</body>
+</html>
