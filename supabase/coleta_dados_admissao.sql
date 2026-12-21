@@ -76,6 +76,22 @@ CREATE INDEX IF NOT EXISTS idx_coletas_admissao_status_created
 CREATE INDEX IF NOT EXISTS idx_coletas_admissao_nome
   ON public.coletas_admissao (nome);
 
+-- Colunas adicionais conforme Ficha Cadastral completa (2 páginas)
+ALTER TABLE public.coletas_admissao
+  ADD COLUMN IF NOT EXISTS numero text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS complemento text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS cep text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS autodeclaracao_etnico_racial text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS idade_atual integer,
+  ADD COLUMN IF NOT EXISTS possui_dependentes boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS dependente_conjuge boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS dependente_filhos boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS nao_trabalha_sabados boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS contrato_experiencia_tipo text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS cod_sindicato text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS cod_jornada text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS cod_horario text DEFAULT '';
+
 -- Trigger para updated_at
 CREATE OR REPLACE FUNCTION public.set_coletas_admissao_updated_at()
 RETURNS trigger

@@ -12,74 +12,81 @@ const BUCKET_COLETAS = 'coletas-admissao';
 const DOCS_PRINCIPAIS = [
   {
     id: 'ctps',
-    titulo: 'Carteira de Trabalho',
-    descricao: 'Foto da página da Foto, Verso e Últimos Registros (ou PDF da CTPS Digital).',
+    titulo: 'Carteira de Trabalho Digital (Completa) ou Física',
+    descricao: 'Carteira de Trabalho Digital impressa completa ou a física com cópia (foto/verso/últimos registros).',
     obrigatorio: true,
     capture: 'environment'
   },
   {
     id: 'aso',
-    titulo: 'Atestado Médico Admissional (ASO)',
-    descricao: 'Com Médico do Trabalho credenciado pelo MTE.',
+    titulo: 'Exame Médico Admissional (ASO)',
+    descricao: 'Obrigatório.',
     obrigatorio: true,
     capture: 'environment'
   },
   {
-    id: 'foto_3x4',
-    titulo: '1 Foto 3x4',
-    descricao: 'Tire uma foto nítida de rosto com fundo claro ou anexe sua foto 3x4.',
-    obrigatorio: true,
-    capture: 'user'
+    id: 'cartao_cidadao',
+    titulo: 'Cartão do PIS',
+    descricao: 'Se não possuir, enviar o número anotado na CTPS, Meu INSS, App Caixa ou pelo 0800-726-0101.',
+    obrigatorio: false,
+    capture: 'environment'
   },
   {
     id: 'cpf_doc',
-    titulo: 'CPF',
-    descricao: 'Foto ou arquivo do CPF (ou verso do documento onde conste o CPF).',
+    titulo: 'CPF (Cópia / Foto)',
+    descricao: 'Foto ou arquivo do CPF.',
     obrigatorio: true,
     capture: 'environment'
   },
   {
     id: 'rg_doc',
-    titulo: 'Identidade (RG ou CNH)',
+    titulo: 'RG / Identidade (Cópia / Foto)',
     descricao: 'Tire foto ou anexe frente e verso (1ª e 2ª página).',
     obrigatorio: true,
     capture: 'environment'
   },
   {
     id: 'titulo_eleitor',
-    titulo: 'Título de Eleitor',
-    descricao: 'Foto ou PDF do Título de Eleitor (e-Título).',
+    titulo: 'Título de Eleitor (Cópia / Foto)',
+    descricao: 'Foto ou PDF do Título de Eleitor (ou e-Título).',
     obrigatorio: true,
     capture: 'environment'
   },
   {
-    id: 'cartao_cidadao',
-    titulo: 'Cartão do Cidadão / PIS',
-    descricao: 'Opcional — anexar caso já possua.',
-    obrigatorio: false,
-    capture: 'environment'
+    id: 'foto_3x4',
+    titulo: '01 Foto 3x4',
+    descricao: 'Tire uma foto nítida de rosto com fundo claro ou anexe sua foto 3x4.',
+    obrigatorio: true,
+    capture: 'user'
   }
 ];
 
 const DOCS_FILHOS = [
   {
+    id: 'certidao_casamento',
+    titulo: 'Certidão de Casamento',
+    descricao: 'Obrigatório apenas se o cônjuge for dependente.',
+    obrigatorio: false,
+    capture: 'environment'
+  },
+  {
     id: 'filhos_cpf_certidao',
-    titulo: 'CPF e Certidão de Nascimento dos Filhos',
-    descricao: 'Xérox/foto do CPF e da Certidão de Nascimento de cada filho menor de 14 anos.',
+    titulo: 'Certidão de Nascimento (Filhos menores de 14 anos)',
+    descricao: 'Cópia/foto da Certidão de Nascimento de cada filho menor de 14 anos.',
     obrigatorio: false,
     capture: 'environment'
   },
   {
     id: 'filhos_vacina',
-    titulo: 'Cartão de Vacina (até 06 anos)',
-    descricao: 'Para filho ou dependente com idade até 06 anos.',
+    titulo: 'Comprovante de Vacinação (Filhos até 07 anos)',
+    descricao: 'Cópia/foto do cartão de vacinação de filhos até 07 anos de idade.',
     obrigatorio: false,
     capture: 'environment'
   },
   {
     id: 'filhos_escolar',
-    titulo: 'Atestado de Frequência Escolar (a partir de 7 anos)',
-    descricao: 'Para filhos em idade escolar a partir de 7 anos.',
+    titulo: 'Declaração de Frequência à Escola (a partir de 07 anos)',
+    descricao: 'Para filhos em idade escolar a partir dos 07 anos de idade.',
     obrigatorio: false,
     capture: 'environment'
   }
@@ -174,6 +181,11 @@ function aplicarMascaraCPF(valor) {
     .replace(/(\d{3})(\d)/, '$1.$2')
     .replace(/(\d{3})(\d)/, '$1.$2')
     .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+}
+
+function aplicarMascaraCEP(valor) {
+  const d = String(valor || '').replace(/\D/g, '').slice(0, 8);
+  return d.replace(/(\d{5})(\d)/, '$1-$2');
 }
 
 function aplicarMascaraTelefone(valor) {
@@ -458,28 +470,37 @@ async function enviarFormularioCandidato(e) {
   const cpf = document.getElementById('f-cpf').value.trim();
   const fone = document.getElementById('f-fone').value.trim();
   const endereco = document.getElementById('f-endereco').value.trim();
+  const numero = document.getElementById('f-numero').value.trim();
+  const complemento = document.getElementById('f-complemento').value.trim();
+  const cep = document.getElementById('f-cep').value.trim();
   const bairro = document.getElementById('f-bairro').value.trim();
   const cidade = document.getElementById('f-cidade').value.trim();
   const uf = document.getElementById('f-uf').value.trim();
   const escolaridade = document.getElementById('f-escolaridade').value.trim();
+  const idadeRaw = document.getElementById('f-idade').value;
+  const idadeAtual = idadeRaw ? Number(idadeRaw) : null;
+  const raca = document.querySelector('input[name="autodeclaracao_raca"]:checked')?.value || '';
   const estadoCivil = document.querySelector('input[name="estado_civil"]:checked')?.value || 'solteiro';
   const nomeConjuge = document.getElementById('f-conjuge').value.trim();
 
   const contribSindical = document.querySelector('input[name="contribuicao_sindical"]:checked')?.value === 'sim';
-  const recebendoSeguro = document.querySelector('input[name="recebendo_seguro"]:checked')?.value === 'sim';
-  const deuEntradaSeguro = document.querySelector('input[name="deu_entrada_seguro"]:checked')?.value === 'sim';
   const vezesSeguro = document.querySelector('input[name="vezes_seguro"]:checked')?.value || '0';
   const outrosVinculos = document.querySelector('input[name="outros_vinculos"]:checked')?.value === 'sim';
 
-  const temFilhos14 = document.querySelector('input[name="tem_filhos_14"]:checked')?.value === 'sim';
-  const qtdFilhos14 = temFilhos14 ? Number(document.getElementById('f-qtd-filhos-14').value || 1) : 0;
-  const filhosEscolar = temFilhos14 && document.querySelector('input[name="filhos_escolar"]:checked')?.value === 'sim';
-  const qtdEscolar = filhosEscolar ? Number(document.getElementById('f-qtd-escolar').value || 1) : 0;
+  const possuiDependentes = document.querySelector('input[name="possui_dependentes"]:checked')?.value === 'sim';
+  const depConjuge = possuiDependentes && document.getElementById('f-dep-conjuge').checked;
+  const depFilhos = possuiDependentes && document.getElementById('f-dep-filhos').checked;
+  const qtdFilhos14 = depFilhos ? Number(document.getElementById('f-qtd-filhos-14').value || 0) : 0;
   const declaracaoAceita = document.getElementById('f-declaracao').checked;
 
   // Validações
-  if (!nome || !cpf || !fone || !endereco || !bairro || !cidade || !uf || !escolaridade) {
+  if (!nome || !cpf || !fone || !endereco || !numero || !cep || !bairro || !cidade || !uf || !escolaridade || !idadeAtual) {
     showToast('Preencha todos os campos obrigatórios de Dados Pessoais.');
+    return;
+  }
+
+  if (!raca) {
+    showToast('Selecione sua Autodeclaração Étnico-Racial.');
     return;
   }
 
@@ -577,21 +598,29 @@ async function enviarFormularioCandidato(e) {
       nome,
       cpf,
       endereco,
+      numero,
+      complemento,
+      cep,
       bairro,
       fone,
       cidade,
       uf,
       escolaridade,
+      idade_atual: idadeAtual,
+      autodeclaracao_etnico_racial: raca,
       estado_civil: estadoCivil,
       nome_conjuge: nomeConjuge,
       contribuicao_sindical: contribSindical,
-      recebendo_seguro_desemprego: recebendoSeguro,
-      deu_entrada_seguro_desemprego: deuEntradaSeguro,
+      recebendo_seguro_desemprego: false,
+      deu_entrada_seguro_desemprego: false,
       vezes_seguro_desemprego: vezesSeguro,
-      tem_filhos_menores_14: temFilhos14,
+      possui_dependentes: possuiDependentes,
+      dependente_conjuge: depConjuge,
+      dependente_filhos: depFilhos,
+      tem_filhos_menores_14: depFilhos && qtdFilhos14 > 0,
       qtd_filhos_menores_14: qtdFilhos14,
-      filhos_idade_escolar: filhosEscolar,
-      qtd_filhos_idade_escolar: qtdEscolar,
+      filhos_idade_escolar: false,
+      qtd_filhos_idade_escolar: 0,
       outros_vinculos_empregaticios: outrosVinculos,
       declaracao_aceita: declaracaoAceita,
       anexos: anexosMeta,
@@ -628,8 +657,9 @@ function resetarFormularioCandidato() {
     arquivosSelecionados[c.id] = [];
   });
   sigCandidatoCtrl?.limpar();
-  document.getElementById('filhos-detalhes-box').classList.add('cd-hidden');
-  document.getElementById('wrap-qtd-escolar').classList.add('cd-hidden');
+  document.getElementById('dependentes-detalhes-box').classList.add('cd-hidden');
+  document.getElementById('filhos-qtd-wrap').classList.add('cd-hidden');
+  atualizarPreviewDeclaracao();
   renderTodosBlocosDocumentos();
   document.getElementById('candidate-success').classList.add('cd-hidden');
   document.getElementById('candidate-view').classList.remove('cd-hidden');
@@ -821,35 +851,44 @@ async function abrirDetalheFicha(id) {
   document.getElementById('adm-empresa').value = ficha.empresa || '';
   document.getElementById('adm-data-admissao').value = ficha.data_admissao || '';
   document.getElementById('adm-funcao').value = ficha.funcao || '';
-  document.getElementById('adm-sindicato').value = ficha.sindicato || '';
-  document.getElementById('adm-experiencia-dias').value = ficha.contrato_experiencia_dias || '';
   document.getElementById('adm-salario').value = ficha.salario || '';
+  document.getElementById('adm-experiencia-tipo').value = ficha.contrato_experiencia_tipo || '';
   document.getElementById('adm-hor-ini').value = ficha.horario_trabalho_inicio || '';
   document.getElementById('adm-hor-fim').value = ficha.horario_trabalho_fim || '';
   document.getElementById('adm-int-ini').value = ficha.horario_intervalo_inicio || '';
   document.getElementById('adm-int-fim').value = ficha.horario_intervalo_fim || '';
   document.getElementById('adm-sab-ini').value = ficha.horario_sabado_inicio || '';
   document.getElementById('adm-sab-fim').value = ficha.horario_sabado_fim || '';
+  document.getElementById('adm-nao-sabado').checked = Boolean(ficha.nao_trabalha_sabados);
+  document.getElementById('adm-cod-sindicato').value = ficha.cod_sindicato || '';
+  document.getElementById('adm-cod-jornada').value = ficha.cod_jornada || '';
+  document.getElementById('adm-cod-horario').value = ficha.cod_horario || '';
   document.getElementById('adm-obs').value = ficha.observacoes_admin || '';
   document.getElementById('adm-responsavel-nome').value =
     ficha.responsavel_nome || currentProfile?.nome || '';
 
   // Resumo candidato
+  const depsTexto = ficha.possui_dependentes
+    ? [ficha.dependente_conjuge ? 'Cônjuge' : '', ficha.dependente_filhos ? `Filhos (${ficha.qtd_filhos_menores_14 || 0} < 14a)` : '']
+        .filter(Boolean)
+        .join(', ') || 'Sim'
+    : 'Não';
+
   const resumoItens = [
     ['Nome', ficha.nome],
     ['CPF', ficha.cpf || '—'],
     ['Telefone', ficha.fone],
-    ['Endereço', `${ficha.endereco}, ${ficha.bairro}`],
+    ['Endereço', `${ficha.endereco}${ficha.numero ? `, Nº ${ficha.numero}` : ''}${ficha.complemento ? ` (${ficha.complemento})` : ''}`],
+    ['CEP / Bairro', `${ficha.cep || '—'} • ${ficha.bairro}`],
     ['Cidade / UF', `${ficha.cidade} / ${ficha.uf}`],
-    ['Escolaridade', ficha.escolaridade || '—'],
+    ['Autodeclaração Étnico-Racial', ficha.autodeclaracao_etnico_racial || '—'],
+    ['Grau de Instrução', ficha.escolaridade || '—'],
+    ['Idade Atual', ficha.idade_atual ? `${ficha.idade_atual} anos` : '—'],
     ['Estado Civil', `${ficha.estado_civil}${ficha.nome_conjuge ? ` (${ficha.nome_conjuge})` : ''}`],
     ['Contribuição Sindical', ficha.contribuicao_sindical ? 'SIM' : 'NÃO'],
-    ['Recebendo Seg. Desemprego', ficha.recebendo_seguro_desemprego ? 'Sim' : 'Não'],
-    ['Deu entrada e não recebeu', ficha.deu_entrada_seguro_desemprego ? 'Sim' : 'Não'],
     ['Vezes Seg. Desemprego', ficha.vezes_seguro_desemprego || '0'],
-    ['Filhos < 14 anos', ficha.tem_filhos_menores_14 ? `Sim (${ficha.qtd_filhos_menores_14})` : 'Não'],
-    ['Filhos idade escolar', ficha.filhos_idade_escolar ? `Sim (${ficha.qtd_filhos_idade_escolar})` : 'Não'],
-    ['Outros vínculos', ficha.outros_vinculos_empregaticios ? 'Sim' : 'Não']
+    ['Dependentes', depsTexto],
+    ['Outros vínculos', ficha.outros_vinculos_empregaticios ? 'SIM' : 'NÃO']
   ];
 
   document.getElementById('det-resumo-candidato').innerHTML = resumoItens
@@ -955,16 +994,18 @@ async function salvarDadosAdmin() {
     const empresa = document.getElementById('adm-empresa').value.trim();
     const dataAdmissao = document.getElementById('adm-data-admissao').value || null;
     const funcao = document.getElementById('adm-funcao').value.trim();
-    const sindicato = document.getElementById('adm-sindicato').value.trim();
-    const expDiasRaw = document.getElementById('adm-experiencia-dias').value;
-    const expDias = expDiasRaw ? Number(expDiasRaw) : null;
     const salario = document.getElementById('adm-salario').value.trim();
+    const expTipo = document.getElementById('adm-experiencia-tipo').value;
     const horIni = document.getElementById('adm-hor-ini').value;
     const horFim = document.getElementById('adm-hor-fim').value;
     const intIni = document.getElementById('adm-int-ini').value;
     const intFim = document.getElementById('adm-int-fim').value;
     const sabIni = document.getElementById('adm-sab-ini').value;
     const sabFim = document.getElementById('adm-sab-fim').value;
+    const naoSabado = document.getElementById('adm-nao-sabado').checked;
+    const codSindicato = document.getElementById('adm-cod-sindicato').value.trim();
+    const codJornada = document.getElementById('adm-cod-jornada').value.trim();
+    const codHorario = document.getElementById('adm-cod-horario').value.trim();
     const obs = document.getElementById('adm-obs').value.trim();
     const respNome = document.getElementById('adm-responsavel-nome').value.trim();
 
@@ -994,8 +1035,7 @@ async function salvarDadosAdmin() {
       empresa,
       data_admissao: dataAdmissao,
       funcao,
-      sindicato,
-      contrato_experiencia_dias: expDias,
+      contrato_experiencia_tipo: expTipo,
       salario,
       horario_trabalho_inicio: horIni,
       horario_trabalho_fim: horFim,
@@ -1003,6 +1043,10 @@ async function salvarDadosAdmin() {
       horario_intervalo_fim: intFim,
       horario_sabado_inicio: sabIni,
       horario_sabado_fim: sabFim,
+      nao_trabalha_sabados: naoSabado,
+      cod_sindicato: codSindicato,
+      cod_jornada: codJornada,
+      cod_horario: codHorario,
       observacoes_admin: obs,
       responsavel_id: currentUser?.id || null,
       responsavel_nome: respNome,
@@ -1095,22 +1139,24 @@ async function imprimirPdfContabilidade() {
   if (!fichaAtual) return;
 
   const empresa = document.getElementById('adm-empresa').value.trim() || fichaAtual.empresa || '______________________________________';
-  const dataAdm = formatDateBR(document.getElementById('adm-data-admissao').value || fichaAtual.data_admissao) || '____/____/______';
+  const dataAdm = formatDateBR(document.getElementById('adm-data-admissao').value || fichaAtual.data_admissao) || '____ - ____ - ______';
   const funcao = document.getElementById('adm-funcao').value.trim() || fichaAtual.funcao || '______________________';
-  const sindicato = document.getElementById('adm-sindicato').value.trim() || fichaAtual.sindicato || '______________';
-  const expDias = document.getElementById('adm-experiencia-dias').value || fichaAtual.contrato_experiencia_dias || '____';
   const salario = document.getElementById('adm-salario').value.trim() || fichaAtual.salario || '______________';
+  const expTipo = document.getElementById('adm-experiencia-tipo').value || fichaAtual.contrato_experiencia_tipo || '';
   const horIni = document.getElementById('adm-hor-ini').value || fichaAtual.horario_trabalho_inicio || '____';
   const horFim = document.getElementById('adm-hor-fim').value || fichaAtual.horario_trabalho_fim || '____';
   const intIni = document.getElementById('adm-int-ini').value || fichaAtual.horario_intervalo_inicio || '____';
   const intFim = document.getElementById('adm-int-fim').value || fichaAtual.horario_intervalo_fim || '____';
   const sabIni = document.getElementById('adm-sab-ini').value || fichaAtual.horario_sabado_inicio || '____';
   const sabFim = document.getElementById('adm-sab-fim').value || fichaAtual.horario_sabado_fim || '____';
+  const naoSabado = document.getElementById('adm-nao-sabado').checked;
+  const codSind = document.getElementById('adm-cod-sindicato').value.trim() || fichaAtual.cod_sindicato || '________';
+  const codJorn = document.getElementById('adm-cod-jornada').value.trim() || fichaAtual.cod_jornada || '________';
+  const codHor = document.getElementById('adm-cod-horario').value.trim() || fichaAtual.cod_horario || '________';
   const respNome = document.getElementById('adm-responsavel-nome').value.trim() || fichaAtual.responsavel_nome || 'Responsável pela Empresa';
 
   const temCat = (catId) => (fichaAtual.anexos || []).some((a) => a.categoria === catId);
 
-  // Usa assinatura já salva ou a desenhada agora no canvas
   let assRespSrc = signedUrlsAtuais.assResponsavel;
   if (sigResponsavelCtrl && sigResponsavelCtrl.temAssinatura()) {
     assRespSrc = sigResponsavelCtrl.toDataURL();
@@ -1118,25 +1164,36 @@ async function imprimirPdfContabilidade() {
   const assCandSrc = signedUrlsAtuais.assCandidato;
 
   const chk = (ok) => `<span class="print-chk-box">${ok ? 'X' : '&nbsp;'}</span>`;
+  const raca = fichaAtual.autodeclaracao_etnico_racial || '';
+  const expSim = expTipo && expTipo !== 'nao';
 
-  const paginaFichaHtml = `
+  const pagina1Html = `
     <div class="print-ficha-page">
       <div class="print-empresa-row">
-        EMPRESA: <span style="font-weight:400;">${escapeHTML(empresa)}</span>
-        <span style="float:right;font-size:8.5pt;font-weight:400;">Protocolo: ${escapeHTML(fichaAtual.protocolo)}</span>
+        EMPREGADOR: <span style="font-weight:400;">${escapeHTML(empresa)}</span>
+        <span style="float:right;font-size:8pt;font-weight:400;">Protocolo: ${escapeHTML(fichaAtual.protocolo)}</span>
       </div>
 
-      <div class="print-title">COLETA DE DADOS PARA REGISTRO / DECLARAÇÃO</div>
+      <div class="print-title">COLETA DE DADOS PARA REGISTRO E DECLARAÇÕES</div>
+      <div class="print-subtitle">Procedimento para Admissão e informações úteis:</div>
 
-      <div class="print-apresentar-title">Apresentar:</div>
+      <p style="font-size:8.8pt;margin-bottom:5px;">
+        Para registro de funcionários é necessário que seja providenciado o preenchimento total da Ficha Cadastral e os documentos abaixo citados:
+      </p>
+
       <ul class="print-checklist">
-        <li>${chk(temCat('ctps'))} <span>Carteira de Trabalho original, e também Xérox da pág. Da foto/Verso e dos Últimos Registros.</span></li>
-        <li>${chk(temCat('aso'))} <span>Atestado Médico Admissional c/ Médico Trabalho credenciado pelo MTE <em>(Consultar o Contador para definição de função - em conformidade com CBO)</em></span></li>
-        <li>${chk(temCat('foto_3x4'))} <span>1 Foto 3 x 4</span></li>
-        <li>${chk(temCat('cpf_doc') || temCat('docs_pessoais'))} <span>Xeróx do CPF (${escapeHTML(fichaAtual.cpf || '—')})</span></li>
-        <li>${chk(temCat('rg_doc') || temCat('docs_pessoais'))} <span>Xeróx da Identidade (RG/CNH)</span></li>
-        <li>${chk(temCat('titulo_eleitor') || temCat('docs_pessoais'))} <span>Xeróx do Título de Eleitor</span></li>
-        <li>${chk(temCat('cartao_cidadao'))} <span>Xeróx do Cartão do Cidadão (Caso já possua)</span></li>
+        <li>${chk(temCat('ctps'))} <span>CARTEIRA DE TRABALHO DIGITAL IMPRESSA COMPLETA OU A FÍSICA COM CÓPIA;</span></li>
+        <li>${chk(temCat('aso'))} <span>EXAME MÉDICO ADMISSIONAL (OBRIGATÓRIO);</span></li>
+        <li>${chk(temCat('cartao_cidadao'))} <span>CARTÃO DO PIS (se não possuir, enviar o número anotado na CTPS, Meu INSS, App Caixa ou 0800-726-0101);</span></li>
+        <li>${chk(temCat('cpf_doc') || temCat('docs_pessoais'))} <span>CPF (Cópia) — <strong>${escapeHTML(fichaAtual.cpf || '—')}</strong>;</span></li>
+        <li>${chk(temCat('rg_doc') || temCat('docs_pessoais'))} <span>RG / IDENTIDADE (Cópia);</span></li>
+        <li>${chk(temCat('certidao_casamento'))} <span>CERTIDÃO DE CASAMENTO (Se cônjuge for dependente) (Cópia);</span></li>
+        <li>${chk(temCat('filhos_cpf_certidao'))} <span>CERTIDÃO DE NASCIMENTO (FILHOS MENORES DE 14 ANOS) (Cópia);</span></li>
+        <li>${chk(temCat('filhos_vacina'))} <span>COMPROVANTE DE VACINAÇÃO DE FILHOS ATÉ 07 ANOS DE IDADE (Cópia);</span></li>
+        <li>${chk(temCat('filhos_escolar'))} <span>DECLARAÇÃO DE FREQUÊNCIA À ESCOLA DOS FILHOS A PARTIR DOS 07 ANOS DE IDADE;</span></li>
+        <li>${chk(temCat('titulo_eleitor') || temCat('docs_pessoais'))} <span>TÍTULO DE ELEITOR (Cópia);</span></li>
+        <li>${chk(temCat('foto_3x4'))} <span>01 FOTO 3X4;</span></li>
+        <li>${chk(Boolean(assCandSrc))} <span>FICHA CADASTRAL TOTALMENTE PREENCHIDA E ASSINADA <em>no verso</em> (Obrigatório).</span></li>
       </ul>
 
       <div class="print-main-box">
@@ -1144,34 +1201,34 @@ async function imprimirPdfContabilidade() {
           <div class="print-field">Nome: <span class="print-val">${escapeHTML(fichaAtual.nome)}</span></div>
         </div>
         <div class="print-line">
-          <div class="print-field" style="flex:2;">Endereço: <span class="print-val">${escapeHTML(fichaAtual.endereco)}</span></div>
+          <div class="print-field" style="flex:3;">Endereço: <span class="print-val">${escapeHTML(fichaAtual.endereco)}</span></div>
+          <div class="print-field" style="max-width:95px;">Nº: <span class="print-val">${escapeHTML(fichaAtual.numero || '—')}</span></div>
+        </div>
+        <div class="print-line">
+          <div class="print-field">Complemento: <span class="print-val">${escapeHTML(fichaAtual.complemento || '—')}</span></div>
+          <div class="print-field">CEP: <span class="print-val">${escapeHTML(fichaAtual.cep || '—')}</span></div>
           <div class="print-field">Bairro: <span class="print-val">${escapeHTML(fichaAtual.bairro)}</span></div>
         </div>
         <div class="print-line">
-          <div class="print-field">Fone: <span class="print-val">${escapeHTML(fichaAtual.fone)}</span></div>
           <div class="print-field">Cidade: <span class="print-val">${escapeHTML(fichaAtual.cidade)}</span></div>
-          <div class="print-field" style="max-width:70px;">UF: <span class="print-val">${escapeHTML(fichaAtual.uf)}</span></div>
-        </div>
-
-        <div class="print-line">
-          <div class="print-field">Data admissão: <span class="print-val">${escapeHTML(dataAdm)}</span></div>
-          <div class="print-field">Função: <span class="print-val">${escapeHTML(funcao)}</span></div>
-          <div class="print-field">Sindicato: <span class="print-val">${escapeHTML(sindicato)}</span></div>
+          <div class="print-field" style="max-width:65px;">UF: <span class="print-val">${escapeHTML(fichaAtual.uf)}</span></div>
+          <div class="print-field">Telefone: <span class="print-val">${escapeHTML(fichaAtual.fone)}</span></div>
         </div>
 
         <div class="print-line">
           <div class="print-field">
-            Solicito o desconto da Contribuição Sindical na admissão e Futuras Anuais?
-            <strong>(${fichaAtual.contribuicao_sindical ? 'X' : ' '}) SIM</strong>
-            <strong>(${!fichaAtual.contribuicao_sindical ? 'X' : ' '}) NÃO</strong>
+            Autodeclaração Étnico-Racial:
+            (${raca === 'Branca' ? 'X' : ' '}) Branca &nbsp;
+            (${raca === 'Preta' ? 'X' : ' '}) Preta &nbsp;
+            (${raca === 'Parda' ? 'X' : ' '}) Parda &nbsp;
+            (${raca === 'Amarela' ? 'X' : ' '}) Amarela &nbsp;
+            (${raca === 'Indígena' ? 'X' : ' '}) Indígena
           </div>
         </div>
 
         <div class="print-line">
-          <div class="print-field">
-            Está recebendo Seguro Desemprego? <span class="print-val">${fichaAtual.recebendo_seguro_desemprego ? 'Sim' : 'Não'}</span>
-            &nbsp;ou Deu entrada e não recebeu ainda? <span class="print-val">${fichaAtual.deu_entrada_seguro_desemprego ? 'Sim' : 'Não'}</span>
-          </div>
+          <div class="print-field" style="flex:2;">Grau de Instrução: <span class="print-val">${escapeHTML(fichaAtual.escolaridade || '—')}</span></div>
+          <div class="print-field">Idade Atual: <span class="print-val">${escapeHTML(fichaAtual.idade_atual || '—')}</span></div>
         </div>
 
         <div class="print-line">
@@ -1179,26 +1236,9 @@ async function imprimirPdfContabilidade() {
             Quantas vezes já recebeu Seguro Desemprego:
             01 [${fichaAtual.vezes_seguro_desemprego === '01' ? 'X' : ' '}] &nbsp;
             02 [${fichaAtual.vezes_seguro_desemprego === '02' ? 'X' : ' '}] &nbsp;
-            03 [${fichaAtual.vezes_seguro_desemprego === '03' ? 'X' : ' '}] &nbsp;
+            Mais de 03 [${fichaAtual.vezes_seguro_desemprego === 'Mais de 03' || fichaAtual.vezes_seguro_desemprego === '03' ? 'X' : ' '}] &nbsp;
             Nenhuma [${fichaAtual.vezes_seguro_desemprego === '0' ? 'X' : ' '}]
           </div>
-        </div>
-
-        <div class="print-line">
-          <div class="print-field">Se Contrato por experiência - Período: <span class="print-val">${escapeHTML(expDias)}</span> Dias</div>
-        </div>
-
-        <div class="print-line">
-          <div class="print-field">
-            Horário Trabalho das: <span class="print-val">${escapeHTML(horIni)}</span> às <span class="print-val">${escapeHTML(horFim)}</span>.
-            Intervalo: <span class="print-val">${escapeHTML(intIni)}</span> às <span class="print-val">${escapeHTML(intFim)}</span>
-            // Sáb: <span class="print-val">${escapeHTML(sabIni)}</span> às <span class="print-val">${escapeHTML(sabFim)}</span>
-          </div>
-        </div>
-
-        <div class="print-line">
-          <div class="print-field">Escolaridade: <span class="print-val">${escapeHTML(fichaAtual.escolaridade || '—')}</span></div>
-          <div class="print-field">Salário: R$ <span class="print-val">${escapeHTML(salario)}</span></div>
         </div>
 
         <div class="print-line">
@@ -1213,46 +1253,117 @@ async function imprimirPdfContabilidade() {
 
         <div class="print-line">
           <div class="print-field">
-            Tem filhos menores de 14 anos: <span class="print-val">${fichaAtual.tem_filhos_menores_14 ? `Sim (${fichaAtual.qtd_filhos_menores_14})` : 'Não'}</span>
-            &nbsp; Até 14 anos e em idade escolar: <span class="print-val">${fichaAtual.filhos_idade_escolar ? `Sim (${fichaAtual.qtd_filhos_idade_escolar})` : 'Não'}</span>
+            Solicito o desconto da Contribuição Sindical na admissão e Futuras Anuais?
+            <strong>(${fichaAtual.contribuicao_sindical ? 'X' : ' '}) SIM</strong>
+            <strong>(${!fichaAtual.contribuicao_sindical ? 'X' : ' '}) NÃO</strong>
           </div>
-        </div>
-
-        <div class="print-filhos-box">
-          <strong><u>Se possuir filhos menores de 14 anos e salário até R$ 1.425,50, apresentar também:</u></strong>
-          <ul class="print-checklist" style="margin:4px 0 0;">
-            <li>${chk(temCat('filhos_cpf_certidao'))} <span>Xérox Do CPF e da Certidão de Nascimento</span></li>
-            <li>${chk(temCat('filhos_vacina'))} <span>Xérox do cartão de vacina do filho ou dependente COM IDADE ATÉ 06 ANOS</span></li>
-            <li>${chk(temCat('filhos_escolar'))} <span>Atestado de Frequência escolar para filhos em idade escolar (a partir de 7 anos)</span></li>
-          </ul>
         </div>
 
         <div class="print-line">
           <div class="print-field">
-            Tem outros vínculos empregatícios?
-            (${fichaAtual.outros_vinculos_empregaticios ? 'X' : ' '}) Sim
-            (${!fichaAtual.outros_vinculos_empregaticios ? 'X' : ' '}) Não
+            Possui Dependentes:
+            (${fichaAtual.possui_dependentes ? 'X' : ' '}) SIM
+            (${!fichaAtual.possui_dependentes ? 'X' : ' '}) NÃO
+            &nbsp; <u>Se sim, Marcar quem:</u>
+            (${fichaAtual.dependente_conjuge ? 'X' : ' '}) Cônjuge &nbsp;
+            (${fichaAtual.dependente_filhos ? 'X' : ' '}) Filhos ${fichaAtual.qtd_filhos_menores_14 ? `(${fichaAtual.qtd_filhos_menores_14} < 14a)` : ''}
           </div>
         </div>
 
-        <div class="print-declaracao">
-          <strong>DECLARO</strong> sob as penas da lei que, se porventura houver outro vínculo de emprego simultâneo,
-          obrigo-me a manter meu empregador informado para efeitos de retenção de INSS na alíquota correspondente,
-          bem como reafirmo minha opção quanto ao desconto da contribuição sindical assinalada acima.
+        <div class="print-empresa-section">
+          <div class="print-empresa-title">PARA PREENCHIMENTO EXCLUSIVO PELA EMPRESA/CONTRATANTES (OBRIGATÓRIO)</div>
+          <div class="print-line">
+            <div class="print-field"><strong>HORÁRIO DE TRABALHO</strong></div>
+            <div class="print-field">SALÁRIO CONTRATUAL: R$ <span class="print-val">${escapeHTML(salario)}</span></div>
+          </div>
+          <div class="print-line">
+            <div class="print-field">
+              SEG A SEXTA: ENTRADA: <span class="print-val">${escapeHTML(horIni)}</span> SAÍDA: <span class="print-val">${escapeHTML(horFim)}</span>
+              &nbsp; INTERVALO ALMOÇO DAS <span class="print-val">${escapeHTML(intIni)}</span> ÀS <span class="print-val">${escapeHTML(intFim)}</span>
+            </div>
+          </div>
+          <div class="print-line">
+            <div class="print-field">
+              SÁBADOS: ENTRADA: <span class="print-val">${naoSabado ? '—' : escapeHTML(sabIni)}</span>
+              SAÍDA: <span class="print-val">${naoSabado ? '—' : escapeHTML(sabFim)}</span>
+              &nbsp; (${naoSabado ? 'X' : ' '}) NÃO TRABALHA AOS SÁBADOS
+            </div>
+          </div>
+          <div class="print-line">
+            <div class="print-field">Data Admissão: <span class="print-val">${escapeHTML(dataAdm)}</span></div>
+            <div class="print-field" style="flex:2;">Função/Cargo: <span class="print-val">${escapeHTML(funcao)}</span></div>
+          </div>
+          <div class="print-line">
+            <div class="print-field">
+              Contrato Experiência:
+              (${expSim ? 'X' : ' '}) SIM
+              (${expTipo === 'nao' ? 'X' : ' '}) NÃO —
+              (${expTipo === '30+30' ? 'X' : ' '}) 30+30
+              (${expTipo === '45+45' ? 'X' : ' '}) 45+45 /
+              (${expTipo === '60' ? 'X' : ' '}) 60 dias /
+              (${expTipo === '30' ? 'X' : ' '}) 30 dias
+              (${expTipo === '45' ? 'X' : ' '}) 45 dias
+            </div>
+          </div>
         </div>
 
-        <div class="print-signatures-row">
-          <div class="print-sig-col">
-            ${assCandSrc ? `<img src="${assCandSrc}" class="print-sig-img" alt="Assinatura Empregado" />` : '<div style="height:54px;"></div>'}
-            <div class="print-sig-line">Assinatura Empregado (${escapeHTML(fichaAtual.nome)})</div>
-            <div class="print-sig-meta">${fichaAtual.assinado_candidato_em ? `Assinado em ${formatDateTimeBR(fichaAtual.assinado_candidato_em)}` : ''}</div>
-          </div>
+        <div class="print-contabilidade-box">
+          <strong>PARA USO EXCLUSIVO DA CONTABILIDADE:</strong><br />
+          Cód. Sindicato: <span class="print-val">${escapeHTML(codSind)}</span> &nbsp;&nbsp;
+          Cód. Jornada: <span class="print-val">${escapeHTML(codJorn)}</span> &nbsp;&nbsp;
+          Cód. Horário: <span class="print-val">${escapeHTML(codHor)}</span>
+        </div>
+      </div>
+    </div>
+  `;
 
-          <div class="print-sig-col">
-            ${assRespSrc ? `<img src="${assRespSrc}" class="print-sig-img" alt="Assinatura Responsável" />` : '<div style="height:54px;"></div>'}
-            <div class="print-sig-line">Assinatura Responsável (${escapeHTML(respNome)})</div>
-            <div class="print-sig-meta">${fichaAtual.assinado_responsavel_em ? `Assinado em ${formatDateTimeBR(fichaAtual.assinado_responsavel_em)}` : ''}</div>
-          </div>
+  const pagina2Html = `
+    <div class="print-page-2">
+      <div class="print-decl-block">
+        <h3>1- Declaração de Múltiplos Vínculos</h3>
+        <p>
+          Possui outros Vínculos Empregatícios em outros horários?
+          &nbsp; <strong>(${fichaAtual.outros_vinculos_empregaticios ? 'X' : ' '}) SIM</strong>
+          &nbsp; <strong>(${!fichaAtual.outros_vinculos_empregaticios ? 'X' : ' '}) NÃO</strong>
+        </p>
+        <p>
+          <em>DECLARO, sob as penas da lei que, se porventura houver outro vínculo de emprego simultâneo, obrigo-me a
+          manter meu empregador informado para efeitos de retenção de INSS na alíquota correspondente.</em>
+        </p>
+      </div>
+
+      <div class="print-decl-block">
+        <h3>
+          2 - AUTODECLARAÇÃO ÉTNICO-RACIAL<br />
+          <span style="font-weight:400;font-size:9.8pt;">(conforme artigo 39 da Lei nº 12.288/2010 e Portaria MTE nº 3.784/2023)</span>
+        </h3>
+        <p>
+          Eu, <span class="print-val">${escapeHTML(fichaAtual.nome)}</span>, inscrito(a) no CPF nº
+          <span class="print-val">${escapeHTML(fichaAtual.cpf || '—')}</span>,
+          AUTODECLARO, sob as penas da Lei, minha raça/etnia como sendo o indicado na página 1 acima
+          (<strong>${escapeHTML(raca || '—')}</strong>).
+        </p>
+        <p>
+          Igualmente, registro meu consentimento para a empresa inserir esse dado nos registros trabalhistas exigidos
+          por lei, conforme a previsão do artigo 7º da Lei nº 13.709/2018.
+        </p>
+        <p>
+          O termo acima está em sintonia com a exigência do artigo 39 da Lei nº 12.228/2010, alterada pela Lei nº
+          14.553/2023 e pela Portaria MTE nº 3.784/2023.
+        </p>
+      </div>
+
+      <div class="print-signatures-row" style="margin-top:45px;">
+        <div class="print-sig-col">
+          ${assCandSrc ? `<img src="${assCandSrc}" class="print-sig-img" alt="Assinatura Empregado(a)" />` : '<div style="height:54px;"></div>'}
+          <div class="print-sig-line">Empregado(a) — ${escapeHTML(fichaAtual.nome)}</div>
+          <div class="print-sig-meta">${fichaAtual.assinado_candidato_em ? `Assinado digitalmente em ${formatDateTimeBR(fichaAtual.assinado_candidato_em)}` : ''}</div>
+        </div>
+
+        <div class="print-sig-col">
+          ${assRespSrc ? `<img src="${assRespSrc}" class="print-sig-img" alt="Assinatura Responsável" />` : '<div style="height:54px;"></div>'}
+          <div class="print-sig-line">Responsável / Empregador (${escapeHTML(respNome)})</div>
+          <div class="print-sig-meta">${fichaAtual.assinado_responsavel_em ? `Assinado digitalmente em ${formatDateTimeBR(fichaAtual.assinado_responsavel_em)}` : ''}</div>
         </div>
       </div>
     </div>
@@ -1282,7 +1393,7 @@ async function imprimirPdfContabilidade() {
     .join('');
 
   const printArea = document.getElementById('print-area');
-  printArea.innerHTML = paginaFichaHtml + anexosPagesHtml;
+  printArea.innerHTML = pagina1Html + pagina2Html + anexosPagesHtml;
 
   // Aguarda carregamento de todas as imagens na área de impressão antes de chamar window.print()
   const imgs = Array.from(printArea.querySelectorAll('img'));
@@ -1307,29 +1418,47 @@ async function imprimirPdfContabilidade() {
 // ============================================================================
 // INICIALIZAÇÃO E EVENTOS
 // ============================================================================
+function atualizarPreviewDeclaracao() {
+  const nome = document.getElementById('f-nome')?.value.trim() || '[seu nome]';
+  const cpf = document.getElementById('f-cpf')?.value.trim() || '[seu CPF]';
+  const raca = document.querySelector('input[name="autodeclaracao_raca"]:checked')?.value || '[selecione acima]';
+  const elNome = document.getElementById('decl-nome-preview');
+  const elCpf = document.getElementById('decl-cpf-preview');
+  const elRaca = document.getElementById('decl-raca-preview');
+  if (elNome) elNome.textContent = nome;
+  if (elCpf) elCpf.textContent = cpf;
+  if (elRaca) elRaca.textContent = raca;
+}
+
 function init() {
   renderTodosBlocosDocumentos();
   sigCandidatoCtrl = criarControladorAssinatura('canvas-ass-candidato');
   sigResponsavelCtrl = criarControladorAssinatura('canvas-ass-responsavel');
 
-  // Máscaras
+  // Máscaras e preview da Declaração 2
+  document.getElementById('f-nome')?.addEventListener('input', atualizarPreviewDeclaracao);
   document.getElementById('f-cpf')?.addEventListener('input', (e) => {
     e.target.value = aplicarMascaraCPF(e.target.value);
+    atualizarPreviewDeclaracao();
+  });
+  document.getElementById('f-cep')?.addEventListener('input', (e) => {
+    e.target.value = aplicarMascaraCEP(e.target.value);
   });
   document.getElementById('f-fone')?.addEventListener('input', (e) => {
     e.target.value = aplicarMascaraTelefone(e.target.value);
   });
+  document.querySelectorAll('input[name="autodeclaracao_raca"]').forEach((r) => {
+    r.addEventListener('change', atualizarPreviewDeclaracao);
+  });
 
-  // Filhos condicional
-  document.querySelectorAll('input[name="tem_filhos_14"]').forEach((r) => {
+  // Dependentes condicional
+  document.querySelectorAll('input[name="possui_dependentes"]').forEach((r) => {
     r.addEventListener('change', (e) => {
-      document.getElementById('filhos-detalhes-box').classList.toggle('cd-hidden', e.target.value !== 'sim');
+      document.getElementById('dependentes-detalhes-box').classList.toggle('cd-hidden', e.target.value !== 'sim');
     });
   });
-  document.querySelectorAll('input[name="filhos_escolar"]').forEach((r) => {
-    r.addEventListener('change', (e) => {
-      document.getElementById('wrap-qtd-escolar').classList.toggle('cd-hidden', e.target.value !== 'sim');
-    });
+  document.getElementById('f-dep-filhos')?.addEventListener('change', (e) => {
+    document.getElementById('filhos-qtd-wrap').classList.toggle('cd-hidden', !e.target.checked);
   });
 
   // Delegação de eventos para upload/remoção/lightbox de documentos

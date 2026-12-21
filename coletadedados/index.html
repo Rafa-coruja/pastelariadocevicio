@@ -96,8 +96,23 @@
             </div>
 
             <div class="cd-field cd-col-2">
-              <label for="f-endereco">Endereço (Rua, Avenida, Nº) <span class="cd-req">*</span></label>
-              <input type="text" id="f-endereco" name="endereco" required autocomplete="street-address" placeholder="Ex.: Rua das Flores, 123" />
+              <label for="f-endereco">Endereço (Rua, Avenida) <span class="cd-req">*</span></label>
+              <input type="text" id="f-endereco" name="endereco" required autocomplete="street-address" placeholder="Ex.: Rua das Flores" />
+            </div>
+
+            <div class="cd-field">
+              <label for="f-numero">Nº <span class="cd-req">*</span></label>
+              <input type="text" id="f-numero" name="numero" required placeholder="Ex.: 123 ou S/N" />
+            </div>
+
+            <div class="cd-field">
+              <label for="f-complemento">Complemento</label>
+              <input type="text" id="f-complemento" name="complemento" placeholder="Apto, Bloco, Casa..." />
+            </div>
+
+            <div class="cd-field">
+              <label for="f-cep">CEP <span class="cd-req">*</span></label>
+              <input type="tel" id="f-cep" name="cep" required inputmode="numeric" maxlength="9" placeholder="00000-000" />
             </div>
 
             <div class="cd-field">
@@ -144,7 +159,7 @@
             </div>
 
             <div class="cd-field">
-              <label for="f-escolaridade">Escolaridade <span class="cd-req">*</span></label>
+              <label for="f-escolaridade">Grau de Instrução <span class="cd-req">*</span></label>
               <select id="f-escolaridade" name="escolaridade" required>
                 <option value="">Selecione...</option>
                 <option value="Fundamental Incompleto">Fundamental Incompleto</option>
@@ -156,6 +171,37 @@
                 <option value="Superior Completo">Superior Completo</option>
                 <option value="Pós-graduação">Pós-graduação</option>
               </select>
+            </div>
+
+            <div class="cd-field">
+              <label for="f-idade">Idade Atual <span class="cd-req">*</span></label>
+              <input type="number" id="f-idade" name="idade_atual" required min="14" max="99" inputmode="numeric" placeholder="Ex.: 25" />
+            </div>
+
+            <div class="cd-field cd-col-2">
+              <label>Autodeclaração Étnico-Racial <span class="cd-req">*</span></label>
+              <div class="cd-radio-row">
+                <label class="cd-chip-radio">
+                  <input type="radio" name="autodeclaracao_raca" value="Branca" />
+                  <span>Branca</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="autodeclaracao_raca" value="Preta" />
+                  <span>Preta</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="autodeclaracao_raca" value="Parda" />
+                  <span>Parda</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="autodeclaracao_raca" value="Amarela" />
+                  <span>Amarela</span>
+                </label>
+                <label class="cd-chip-radio">
+                  <input type="radio" name="autodeclaracao_raca" value="Indígena" />
+                  <span>Indígena</span>
+                </label>
+              </div>
             </div>
 
             <div class="cd-field">
@@ -211,34 +257,6 @@
             </div>
 
             <div class="cd-question-box">
-              <label class="cd-q-label">Está recebendo Seguro Desemprego? <span class="cd-req">*</span></label>
-              <div class="cd-radio-row">
-                <label class="cd-chip-radio">
-                  <input type="radio" name="recebendo_seguro" value="sim" />
-                  <span>Sim</span>
-                </label>
-                <label class="cd-chip-radio">
-                  <input type="radio" name="recebendo_seguro" value="nao" checked />
-                  <span>Não</span>
-                </label>
-              </div>
-            </div>
-
-            <div class="cd-question-box">
-              <label class="cd-q-label">Deu entrada no Seguro Desemprego e não recebeu ainda?</label>
-              <div class="cd-radio-row">
-                <label class="cd-chip-radio">
-                  <input type="radio" name="deu_entrada_seguro" value="sim" />
-                  <span>Sim</span>
-                </label>
-                <label class="cd-chip-radio">
-                  <input type="radio" name="deu_entrada_seguro" value="nao" checked />
-                  <span>Não</span>
-                </label>
-              </div>
-            </div>
-
-            <div class="cd-question-box">
               <label class="cd-q-label">Quantas vezes já recebeu Seguro Desemprego?</label>
               <div class="cd-radio-row">
                 <label class="cd-chip-radio">
@@ -254,85 +272,80 @@
                   <span>02</span>
                 </label>
                 <label class="cd-chip-radio">
-                  <input type="radio" name="vezes_seguro" value="03" />
-                  <span>03 ou mais</span>
+                  <input type="radio" name="vezes_seguro" value="Mais de 03" />
+                  <span>Mais de 03</span>
                 </label>
               </div>
             </div>
 
             <div class="cd-question-box">
-              <label class="cd-q-label">Tem outros vínculos empregatícios atualmente? <span class="cd-req">*</span></label>
+              <label class="cd-q-label">Possui outros Vínculos Empregatícios em outros horários? <span class="cd-req">*</span></label>
               <div class="cd-radio-row">
                 <label class="cd-chip-radio">
                   <input type="radio" name="outros_vinculos" value="sim" />
-                  <span>Sim</span>
+                  <span>SIM</span>
                 </label>
                 <label class="cd-chip-radio">
                   <input type="radio" name="outros_vinculos" value="nao" checked />
-                  <span>Não</span>
+                  <span>NÃO</span>
                 </label>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 4. FILHOS / DEPENDENTES -->
+        <!-- 4. DEPENDENTES (CÔNJUGE / FILHOS) -->
         <section class="cd-card">
           <div class="cd-card-header">
             <div class="cd-step-num">4</div>
             <div>
-              <h3>Filhos / Dependentes</h3>
-              <p class="cd-muted">Necessário para verificação de Salário-Família.</p>
+              <h3>Dependentes</h3>
+              <p class="cd-muted">Informe se possui cônjuge ou filhos dependentes e anexe os comprovantes.</p>
             </div>
           </div>
 
           <div class="cd-questions-stack">
             <div class="cd-question-box">
-              <label class="cd-q-label">Tem filhos menores de 14 anos? <span class="cd-req">*</span></label>
+              <label class="cd-q-label">Possui Dependentes? <span class="cd-req">*</span></label>
               <div class="cd-radio-row">
                 <label class="cd-chip-radio">
-                  <input type="radio" name="tem_filhos_14" value="sim" />
-                  <span>Sim</span>
+                  <input type="radio" name="possui_dependentes" value="sim" />
+                  <span>SIM</span>
                 </label>
                 <label class="cd-chip-radio">
-                  <input type="radio" name="tem_filhos_14" value="nao" checked />
-                  <span>Não</span>
+                  <input type="radio" name="possui_dependentes" value="nao" checked />
+                  <span>NÃO</span>
                 </label>
               </div>
             </div>
 
-            <div id="filhos-detalhes-box" class="cd-hidden">
-              <div class="cd-form-grid">
+            <div id="dependentes-detalhes-box" class="cd-hidden">
+              <div class="cd-question-box">
+                <label class="cd-q-label">Se sim, marcar quem:</label>
+                <div class="cd-radio-row">
+                  <label class="cd-checkbox-accept" style="margin-top:0;">
+                    <input type="checkbox" id="f-dep-conjuge" />
+                    <span>Cônjuge</span>
+                  </label>
+                  <label class="cd-checkbox-accept" style="margin-top:0;margin-left:1rem;">
+                    <input type="checkbox" id="f-dep-filhos" />
+                    <span>Filhos</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="filhos-qtd-wrap" class="cd-form-grid cd-hidden" style="margin-top:0.75rem;">
                 <div class="cd-field">
                   <label for="f-qtd-filhos-14">Quantos filhos menores de 14 anos?</label>
-                  <input type="number" id="f-qtd-filhos-14" min="1" max="15" value="1" inputmode="numeric" />
-                </div>
-
-                <div class="cd-field">
-                  <label>Algum até 14 anos está em idade escolar (a partir de 7 anos)?</label>
-                  <div class="cd-radio-row">
-                    <label class="cd-chip-radio">
-                      <input type="radio" name="filhos_escolar" value="sim" />
-                      <span>Sim</span>
-                    </label>
-                    <label class="cd-chip-radio">
-                      <input type="radio" name="filhos_escolar" value="nao" checked />
-                      <span>Não</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="cd-field cd-hidden" id="wrap-qtd-escolar">
-                  <label for="f-qtd-escolar">Quantos em idade escolar?</label>
-                  <input type="number" id="f-qtd-escolar" min="1" max="15" value="1" inputmode="numeric" />
+                  <input type="number" id="f-qtd-filhos-14" min="0" max="15" value="1" inputmode="numeric" />
                 </div>
               </div>
 
               <div class="cd-alert-info">
                 <i data-lucide="info"></i>
                 <div>
-                  <strong>Documentos dos Filhos (Salário-Família):</strong>
-                  Se possuir filhos menores de 14 anos e salário elegível, anexe os documentos abaixo:
+                  <strong>Documentos dos Dependentes:</strong>
+                  Anexe abaixo os documentos aplicáveis (Certidão de Casamento, Certidão de Nascimento, Vacinação até 07 anos e/ou Frequência Escolar a partir de 07 anos).
                 </div>
               </div>
 
@@ -343,25 +356,32 @@
           </div>
         </section>
 
-        <!-- 5. DECLARAÇÃO E ASSINATURA DO CANDIDATO -->
+        <!-- 5. DECLARAÇÕES E ASSINATURA DO EMPREGADO(A) -->
         <section class="cd-card">
           <div class="cd-card-header">
             <div class="cd-step-num">5</div>
             <div>
-              <h3>Declaração &amp; Assinatura do Candidato</h3>
-              <p class="cd-muted">Leia a declaração e assine com o dedo na tela.</p>
+              <h3>Declarações &amp; Assinatura do(a) Empregado(a)</h3>
+              <p class="cd-muted">Leia atentamente as 2 declarações e assine ao final.</p>
             </div>
           </div>
 
           <div class="cd-declaracao-box">
-            <p>
-              <strong>DECLARO</strong> sob as penas da lei que, se porventura houver outro vínculo de emprego simultâneo,
-              obrigo-me a manter meu empregador informado para efeitos de retenção de INSS na alíquota correspondente,
-              bem como reafirmo minha opção quanto ao desconto da contribuição sindical assinalada acima.
+            <p style="margin-bottom:0.65rem;">
+              <strong>1 - Declaração de Múltiplos Vínculos:</strong><br />
+              DECLARO, sob as penas da lei que, se porventura houver outro vínculo de emprego simultâneo,
+              obrigo-me a manter meu empregador informado para efeitos de retenção de INSS na alíquota correspondente.
+            </p>
+            <p style="margin-bottom:0.65rem;">
+              <strong>2 - AUTODECLARAÇÃO ÉTNICO-RACIAL (Lei nº 12.288/2010, Lei nº 14.553/2023 e Portaria MTE nº 3.784/2023):</strong><br />
+              Eu, <strong id="decl-nome-preview">[seu nome]</strong>, inscrito(a) no CPF nº <strong id="decl-cpf-preview">[seu CPF]</strong>,
+              AUTODECLARO, sob as penas da Lei, minha raça/etnia como sendo: <strong id="decl-raca-preview">[selecione acima]</strong>.
+              Igualmente, registro meu consentimento para a empresa inserir esse dado nos registros trabalhistas exigidos por lei,
+              conforme a previsão do artigo 7º da Lei nº 13.709/2018 (LGPD).
             </p>
             <label class="cd-checkbox-accept">
               <input type="checkbox" id="f-declaracao" required />
-              <span>Li, confirmo que todas as informações e documentos são verdadeiros e concordo com a declaração acima.</span>
+              <span>Li, confirmo que todas as informações e documentos são verdadeiros e concordo com ambas as declarações acima.</span>
             </label>
           </div>
 
@@ -513,12 +533,12 @@
 
           <!-- Bloco 1: Campos da Empresa (preenchidos pelo Admin) -->
           <div class="cd-admin-section">
-            <h4><i data-lucide="building-2"></i> Dados da Empresa &amp; Contrato (Preenchimento do Admin)</h4>
+            <h4><i data-lucide="building-2"></i> Preenchimento Exclusivo pela Empresa/Contratantes (Obrigatório)</h4>
             <div class="cd-form-grid">
               <div class="cd-field cd-col-2">
-                <label for="adm-empresa">EMPRESA</label>
+                <label for="adm-empresa">EMPREGADOR</label>
                 <div class="cd-input-with-preset">
-                  <input type="text" id="adm-empresa" placeholder="Razão Social / Nome da Empresa" />
+                  <input type="text" id="adm-empresa" placeholder="Razão Social / Nome do Empregador" />
                   <button type="button" id="btn-preset-empresa" class="cd-btn cd-btn-outline cd-btn-sm" title="Preencher Pastelaria Doce Vício">
                     Usar Doce Vício
                   </button>
@@ -526,32 +546,35 @@
               </div>
 
               <div class="cd-field">
-                <label for="adm-data-admissao">Data de Admissão</label>
+                <label for="adm-data-admissao">Data Admissão</label>
                 <input type="date" id="adm-data-admissao" />
               </div>
 
               <div class="cd-field">
-                <label for="adm-funcao">Função (c/ CBO)</label>
+                <label for="adm-funcao">Função / Cargo</label>
                 <input type="text" id="adm-funcao" placeholder="Ex.: Atendente / Aux. Cozinha" />
               </div>
 
               <div class="cd-field">
-                <label for="adm-sindicato">Sindicato</label>
-                <input type="text" id="adm-sindicato" placeholder="Nome do Sindicato" />
-              </div>
-
-              <div class="cd-field">
-                <label for="adm-experiencia-dias">Contrato por Experiência (Dias)</label>
-                <input type="number" id="adm-experiencia-dias" min="0" max="90" placeholder="Ex.: 45 ou 90" />
-              </div>
-
-              <div class="cd-field">
-                <label for="adm-salario">Salário (R$)</label>
+                <label for="adm-salario">Salário Contratual (R$)</label>
                 <input type="text" id="adm-salario" placeholder="Ex.: 1.650,00" />
               </div>
 
               <div class="cd-field">
-                <label>Horário Trabalho (Seg a Sex)</label>
+                <label for="adm-experiencia-tipo">Contrato Experiência</label>
+                <select id="adm-experiencia-tipo">
+                  <option value="">Selecione...</option>
+                  <option value="nao">NÃO</option>
+                  <option value="30+30">SIM — 30 + 30 dias</option>
+                  <option value="45+45">SIM — 45 + 45 dias</option>
+                  <option value="60">SIM — 60 dias</option>
+                  <option value="30">SIM — 30 dias</option>
+                  <option value="45">SIM — 45 dias</option>
+                </select>
+              </div>
+
+              <div class="cd-field">
+                <label>Seg a Sexta (Entrada / Saída)</label>
                 <div class="cd-inline-pair">
                   <input type="time" id="adm-hor-ini" />
                   <span>às</span>
@@ -560,7 +583,7 @@
               </div>
 
               <div class="cd-field">
-                <label>Intervalo</label>
+                <label>Intervalo Almoço</label>
                 <div class="cd-inline-pair">
                   <input type="time" id="adm-int-ini" />
                   <span>às</span>
@@ -568,18 +591,31 @@
                 </div>
               </div>
 
-              <div class="cd-field">
-                <label>Horário Sábado</label>
-                <div class="cd-inline-pair">
-                  <input type="time" id="adm-sab-ini" />
+              <div class="cd-field cd-col-2">
+                <label>Sábados (Entrada / Saída)</label>
+                <div class="cd-inline-pair" style="flex-wrap:wrap;">
+                  <input type="time" id="adm-sab-ini" style="max-width:140px;" />
                   <span>às</span>
-                  <input type="time" id="adm-sab-fim" />
+                  <input type="time" id="adm-sab-fim" style="max-width:140px;" />
+                  <label class="cd-checkbox-accept" style="margin-top:0;margin-left:0.5rem;">
+                    <input type="checkbox" id="adm-nao-sabado" />
+                    <span>Não trabalha aos sábados</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="cd-field cd-col-2" style="border-top:1px dashed var(--cd-border);padding-top:0.75rem;">
+                <label style="color:var(--cd-muted);">Para Uso Exclusivo da Contabilidade (opcional)</label>
+                <div class="cd-inline-pair" style="flex-wrap:wrap;">
+                  <input type="text" id="adm-cod-sindicato" placeholder="Cód. Sindicato" style="flex:1;min-width:130px;" />
+                  <input type="text" id="adm-cod-jornada" placeholder="Cód. Jornada" style="flex:1;min-width:130px;" />
+                  <input type="text" id="adm-cod-horario" placeholder="Cód. Horário" style="flex:1;min-width:130px;" />
                 </div>
               </div>
 
               <div class="cd-field cd-col-2">
-                <label for="adm-obs">Observações para Contabilidade (opcional)</label>
-                <textarea id="adm-obs" rows="2" placeholder="Observações adicionais..."></textarea>
+                <label for="adm-obs">Observações adicionais (opcional)</label>
+                <textarea id="adm-obs" rows="2" placeholder="Observações..."></textarea>
               </div>
             </div>
           </div>
