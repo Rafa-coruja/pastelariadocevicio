@@ -298,25 +298,31 @@ h1, h2, h3, h4 {
 }
 
 .cd-doc-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
 }
 
 .cd-file-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: 11px;
-  font-size: 0.88rem;
+  gap: 0.35rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 9px;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  min-height: 46px;
+  min-height: 34px;
   text-align: center;
   user-select: none;
   touch-action: manipulation;
+}
+
+.cd-file-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .cd-file-btn-camera {

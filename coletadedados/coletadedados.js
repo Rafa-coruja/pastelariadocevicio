@@ -32,9 +32,23 @@ const DOCS_PRINCIPAIS = [
     capture: 'user'
   },
   {
-    id: 'docs_pessoais',
-    titulo: 'CPF, Identidade (RG/CNH) e Título de Eleitor',
-    descricao: 'Tire foto ou anexe frente e verso dos documentos.',
+    id: 'cpf_doc',
+    titulo: 'CPF',
+    descricao: 'Foto ou arquivo do CPF (ou verso do documento onde conste o CPF).',
+    obrigatorio: true,
+    capture: 'environment'
+  },
+  {
+    id: 'rg_doc',
+    titulo: 'Identidade (RG ou CNH)',
+    descricao: 'Tire foto ou anexe frente e verso (1ª e 2ª página).',
+    obrigatorio: true,
+    capture: 'environment'
+  },
+  {
+    id: 'titulo_eleitor',
+    titulo: 'Título de Eleitor',
+    descricao: 'Foto ou PDF do Título de Eleitor (e-Título).',
     obrigatorio: true,
     capture: 'environment'
   },
@@ -375,12 +389,12 @@ function renderBlocoDocumentos(containerId, listaDocs) {
           <div class="cd-doc-actions">
             <label class="cd-file-btn cd-file-btn-camera">
               <i data-lucide="camera"></i>
-              <span>Tirar Foto</span>
+              <span>${hasFiles ? '+ Nova Foto (2ª pág./verso)' : 'Tirar Foto'}</span>
               <input type="file" accept="image/*" capture="${doc.capture}" data-upload-cat="${doc.id}" />
             </label>
             <label class="cd-file-btn cd-file-btn-upload">
               <i data-lucide="paperclip"></i>
-              <span>Anexar</span>
+              <span>${hasFiles ? '+ Anexar Outro' : 'Anexar'}</span>
               <input type="file" accept="image/*,.pdf" multiple data-upload-cat="${doc.id}" />
             </label>
           </div>
@@ -1119,7 +1133,9 @@ async function imprimirPdfContabilidade() {
         <li>${chk(temCat('ctps'))} <span>Carteira de Trabalho original, e também Xérox da pág. Da foto/Verso e dos Últimos Registros.</span></li>
         <li>${chk(temCat('aso'))} <span>Atestado Médico Admissional c/ Médico Trabalho credenciado pelo MTE <em>(Consultar o Contador para definição de função - em conformidade com CBO)</em></span></li>
         <li>${chk(temCat('foto_3x4'))} <span>1 Foto 3 x 4</span></li>
-        <li>${chk(temCat('docs_pessoais'))} <span>Xeróx do CPF (${escapeHTML(fichaAtual.cpf || '—')}) – Identidade - Título de Eleitor</span></li>
+        <li>${chk(temCat('cpf_doc') || temCat('docs_pessoais'))} <span>Xeróx do CPF (${escapeHTML(fichaAtual.cpf || '—')})</span></li>
+        <li>${chk(temCat('rg_doc') || temCat('docs_pessoais'))} <span>Xeróx da Identidade (RG/CNH)</span></li>
+        <li>${chk(temCat('titulo_eleitor') || temCat('docs_pessoais'))} <span>Xeróx do Título de Eleitor</span></li>
         <li>${chk(temCat('cartao_cidadao'))} <span>Xeróx do Cartão do Cidadão (Caso já possua)</span></li>
       </ul>
 
